@@ -3,6 +3,9 @@ Description=system-monitor-agent: giam sat suc khoe may + Claude phan tich
 After=network-online.target graphical-session.target
 
 [Service]
+# Khong dem output, neu khong nhat ky chi hien ra khi tien trinh ket thuc
+# — dung luc can xem log de chan doan thi lai khong co gi.
+Environment=PYTHONUNBUFFERED=1
 Type=simple
 WorkingDirectory=%h/project/Myproject/system-monitor-agent
 ExecStart=%h/project/Myproject/system-monitor-agent/.venv/bin/python -m src.cli watch
