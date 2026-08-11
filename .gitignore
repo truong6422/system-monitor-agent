@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+.idea/
+.DS_Store
+
+# ECharts self-host: giữ trong repo để dashboard chạy được offline ngay sau clone.
+# (Không ignore src/web/static/lib/)

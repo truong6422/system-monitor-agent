@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Sức khoẻ máy · {{ machine_label }}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
+</head>
+<body data-refresh="{{ refresh_seconds }}">
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="machine-icon">🩺</span>
+    <div>
+      <h1>Sức khoẻ máy</h1>
+      <p class="machine-name">{{ machine_label }}</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span id="daemon-badge" class="badge badge-muted">đang kết nối…</span>
+    <button id="analyze-btn" class="btn">Phân tích ngay</button>
+  </div>
+</header>
+
+<main>
+  <!-- Kết luận của Claude: thứ người dùng đọc đầu tiên -->
+  <section id="verdict" class="verdict verdict-ok">
+    <div class="verdict-head">
+      <span id="verdict-icon" class="verdict-icon">⏳</span>
+      <div>
+        <p id="verdict-label" class="verdict-label">Đang tải</p>
+        <h2 id="verdict-headline">Đang đọc số liệu từ máy…</h2>
+      </div>
+    </div>
+    <p id="verdict-explanation" class="verdict-explanation"></p>
+    <ul id="verdict-advice" class="advice hidden"></ul>
+
+    <div id="verdict-meta" class="verdict-meta"></div>
+  </section>
+
+  <section id="signals" class="signals hidden"></section>
+
+  <!-- Hàng chỉ số nhanh -->
+  <section class="gauges" id="gauges"></section>
+
+  <!-- Diễn biến theo thời gian -->
+  <section class="card">
+    <div class="card-head">
+      <h3>Diễn biến theo thời gian</h3>
+      <div class="range-tabs" id="range-tabs">
+        <button class="range-tab" data-minutes="15">15 phút</button>
+        <button class="range-tab active" data-minutes="60">1 giờ</button>
+        <button class="range-tab" data-minutes="360">6 giờ</button>
+        <button class="range-tab" data-minutes="1440">24 giờ</button>
+      </div>
+    </div>
+    <p class="card-hint">
+      Đường đi lên đều đặn đáng lo hơn một đỉnh nhọn — đỉnh nhọn là máy vừa làm xong
+      một việc nặng, còn đi lên đều là có thứ gì đó đang phình mà không nhả ra.
+    </p>
+    <div id="chart-timeline" class="chart-box-lg"></div>
+  </section>
+
+  <div class="grid-2">
+    <!-- RAM đang đi đâu -->
+    <section class="card">
+      <div class="card-head"><h3>Bộ nhớ RAM đang đi đâu</h3></div>
+      <p class="card-hint">Phần "còn trống" càng mỏng thì máy càng dễ đơ khi mở thêm app.</p>
+      <div id="chart-memory-split" class="chart-box"></div>
+    </section>
+
+    <!-- Từng nhân CPU -->
+    <section class="card">
+      <div class="card-head"><h3>Từng nhân CPU</h3></div>
+      <p class="card-hint">
+        Chỉ một vài cột cao: máy đang chạy việc không chia được cho nhiều nhân.
+        Tất cả đều cao: máy thực sự đang gồng hết sức.
+      </p>
+      <div id="chart-cores" class="chart-box"></div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <!-- App phình dần -->
+    <section class="card">
+      <div class="card-head"><h3>Ứng dụng nào đang phình dần</h3></div>
+      <p class="card-hint">
+        Đường đi ngang là bình thường. Đường leo dốc không tụt xuống là app đang
+        giữ bộ nhớ mà không trả lại — khởi động lại app đó sẽ lấy về được.
+      </p>
+      <div id="chart-app-trend" class="chart-box"></div>
+    </section>
+
+    <!-- Ổ đĩa -->
+    <section class="card">
+      <div class="card-head"><h3>Dung lượng ổ đĩa</h3></div>
+      <p class="card-hint">Dưới 10% trống là lúc máy bắt đầu chậm và app hay lỗi lưu file.</p>
+      <div id="chart-disks" class="chart-box"></div>
+    </section>
+  </div>
+
+  <!-- Bảng ứng dụng -->
+  <section class="card">
+    <div class="card-head">
+      <h3>Ứng dụng ngốn nhiều nhất</h3>
+      <span id="process-total" class="muted"></span>
+    </div>
+    <div id="apps" class="apps"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Cập nhật lúc <span id="updated-at">—</span></span>
+  <span id="analysis-source" class="muted"></span>
+</footer>
+
+<!-- ECharts tải từ máy này, không gọi ra Internet -->
+<script src="/static/lib/echarts.min.js"></script>
+<!-- Thứ tự bắt buộc: helpers -> các hàm vẽ -> vòng nạp dữ liệu gọi chúng -->
+<script src="/static/ui-helpers.js"></script>
+<script src="/static/render-status.js"></script>
+<script src="/static/render-details.js"></script>
+<script src="/static/charts-timeline.js"></script>
+<script src="/static/charts-breakdown.js"></script>
+<script src="/static/charts-storage.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

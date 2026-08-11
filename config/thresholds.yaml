@@ -1,0 +1,74 @@
+# Ngưỡng cảnh báo. Sửa file này rồi khởi động lại daemon là ăn ngay.
+#
+# warning  = bắt đầu căng, nên để ý
+# critical = sắp/đang quá tải, phải xử lý
+#
+# Ngưỡng tuyệt đối chỉ là lớp bảo vệ cuối. Lớp thông minh hơn là "baseline":
+# hệ thống tự học mức bình thường của CHÍNH máy này theo từng khung giờ.
+
+cpu:
+  warning: 80        # % trung bình toàn máy
+  critical: 92
+  # CPU phải cao liên tục bao nhiêu giây mới tính là thật (bỏ qua spike lúc mở app)
+  sustained_seconds: 60
+
+memory:
+  warning: 82        # % RAM đã dùng
+  critical: 92
+  # Còn dưới ngần này RAM khả dụng là báo động, bất kể %
+  min_available_mb: 800
+
+swap:
+  warning: 25        # % swap đã dùng — swap chạy nhiều = RAM đã thiếu
+  critical: 60
+
+disk:
+  warning: 85        # % dung lượng ổ
+  critical: 93
+  # Chỉ theo dõi các điểm gắn kết này. Bỏ trống = tự dò mọi ổ vật lý.
+  mounts: []
+
+temperature:
+  warning: 80        # °C
+  critical: 90
+
+gpu:
+  memory_warning: 85   # % VRAM
+  memory_critical: 95
+  temp_warning: 80
+  temp_critical: 88
+
+load:
+  # Bội số so với số nhân CPU. 1.0 = load bằng đúng số nhân.
+  warning: 1.2
+  critical: 2.0
+
+# --- Dự báo: cảnh báo TRƯỚC khi hết ---
+prediction:
+  enabled: true
+  # Nhìn lại bao nhiêu phút để tính xu hướng
+  window_minutes: 10
+  # Báo nếu với đà này, RAM sẽ cạn trong vòng bấy nhiêu phút
+  ram_exhaust_within_minutes: 15
+  # Báo nếu ổ đĩa sẽ đầy trong vòng bấy nhiêu giờ
+  disk_full_within_hours: 24
+
+# --- Phát hiện bất thường so với thói quen của máy ---
+baseline:
+  enabled: true
+  # Cần ít nhất bấy nhiêu mẫu lịch sử mới dám kết luận "bất thường"
+  min_samples: 30
+  # Gấp bao nhiêu lần mức bình thường thì gắn cờ "bất thường"
+  spike_multiplier: 2.5
+  # Giữ lịch sử bao nhiêu ngày
+  retention_days: 7
+
+# --- Tiến trình ---
+process:
+  # Số app hiển thị trong bảng "ngốn nhất"
+  top_n: 8
+  # Bỏ qua app dùng ít hơn ngần này RAM (MB) cho gọn bảng
+  min_memory_mb: 50
+  # App nào ăn quá ngần này % RAM một mình là đáng ngờ
+  hog_memory_pct: 25
+  hog_cpu_pct: 70

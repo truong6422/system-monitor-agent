@@ -1,0 +1,14 @@
+[Unit]
+Description=system-monitor-agent dashboard (suc khoe may)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/project/Myproject/system-monitor-agent
+ExecStart=%h/project/Myproject/system-monitor-agent/.venv/bin/python -m src.cli serve
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

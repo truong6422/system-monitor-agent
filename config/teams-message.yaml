@@ -1,0 +1,81 @@
+# Nội dung tin nhắn gửi đi. Sửa thoải mái, không cần đụng vào code.
+#
+# Mỗi khoá bên dưới mỗi mẫu là MỘT TRƯỜNG JSON gửi thẳng tới webhook.
+# Thêm trường, bớt trường, đổi tên trường — tuỳ bạn và tuỳ flow Power Automate
+# đang đọc những trường nào.
+#
+# QUAN TRỌNG: nội dung hiển thị trên Teams do FLOW quyết định, không phải file này.
+# Nếu flow dán sẵn Adaptive Card có các nhãn cứng thì dù gửi gì cũng chỉ hiện nhãn đó.
+# Xem docs/teams-flow-setup.md để đổi flow sang dạng nhận nội dung tự do.
+#
+# Xem trước mà không gửi:   .venv/bin/python -m src.cli teams-preview --kind alert
+# Gửi thử bằng số liệu thật: .venv/bin/python -m src.cli teams-test --kind alert
+#
+# ---------------------------------------------------------------------------
+# BIẾN DÙNG ĐƯỢC (viết trong ngoặc nhọn, ví dụ {ram_pct})
+#
+#   Tình trạng   {icon} {level} {level_label} {headline} {explanation}
+#   Máy          {machine} {time} {date} {uptime_hours} {dashboard_url}
+#   Lời khuyên   {advice}         mỗi dòng một gạch đầu dòng
+#                {advice_inline}  gộp một dòng, đánh số (1) (2) (3)
+#   RAM          {ram_pct} {ram_free_gb} {ram_total_gb}
+#   CPU          {cpu_pct} {cpu_cores} {load_ratio}
+#   Ổ cứng ảo    {swap_pct} {swap_used_gb}
+#   Ổ đĩa        {disk_worst} {disk_pct} {disk_free_gb}
+#   Ngốn nhất    {top_app} {top_app_gb} {top_app_pct}
+#   Khác         {temp_c} {process_total} {predictions} {anomalies}
+#
+# Biến không có dữ liệu sẽ thành "—", không bao giờ làm hỏng tin nhắn.
+# Trường `text` hiểu Markdown: **đậm**, gạch đầu dòng, dòng trống ngăn đoạn.
+# ---------------------------------------------------------------------------
+
+# Tin báo máy đang căng / quá tải
+#
+# Về chữ "Trợ lý" trong tiêu đề: tên hiển thị của bot ("Quy trình làm việc") do
+# Teams quản lý, không đổi được từ đây. Đưa vào tiêu đề là cách thực tế nhất để
+# người nhận biết tin này đến từ đâu.
+alert:
+  title: "{icon} Trợ lý báo: {headline}"
+  text: |
+    {explanation}
+
+    **RAM** {ram_pct}% · còn {ram_free_gb}GB / {ram_total_gb}GB
+    **CPU** {cpu_pct}% · {cpu_cores} nhân
+    **Ngốn nhất** {top_app} · {top_app_gb}GB
+    **Ổ đĩa** {disk_worst} {disk_pct}% · còn {disk_free_gb}GB
+
+    **Nên làm**
+    {advice}
+
+    [Mở dashboard]({dashboard_url})
+  actionLabel: "Mở dashboard"
+  actionUrl: "{dashboard_url}"
+
+# Tin báo máy đã trở lại bình thường
+recovered:
+  title: "✅ Trợ lý báo: máy đã trở lại bình thường"
+  text: |
+    Tình trạng căng thẳng đã hết.
+
+    **RAM** {ram_pct}% · còn {ram_free_gb}GB
+    **CPU** {cpu_pct}%
+
+    [Mở dashboard]({dashboard_url})
+  actionLabel: "Mở dashboard"
+  actionUrl: "{dashboard_url}"
+
+# Tin nhắn thử kết nối
+test:
+  title: "🔧 Trợ lý báo: thử kết nối"
+  text: |
+    Tin thử từ ứng dụng giám sát máy. Nhận được nghĩa là webhook chạy tốt.
+
+    **Tình trạng lúc {time}**
+    RAM {ram_pct}% · còn {ram_free_gb}GB / {ram_total_gb}GB
+    CPU {cpu_pct}% · {cpu_cores} nhân
+    Ngốn nhất: {top_app} · {top_app_gb}GB
+    Máy đã bật {uptime_hours} tiếng · {process_total} tiến trình
+
+    [Mở dashboard]({dashboard_url})
+  actionLabel: "Mở dashboard"
+  actionUrl: "{dashboard_url}"

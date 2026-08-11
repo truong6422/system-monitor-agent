@@ -1,0 +1,17 @@
+[Unit]
+Description=system-monitor-agent: giam sat suc khoe may + Claude phan tich
+After=network-online.target graphical-session.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/project/Myproject/system-monitor-agent
+ExecStart=%h/project/Myproject/system-monitor-agent/.venv/bin/python -m src.cli watch
+Restart=on-failure
+RestartSec=15
+# Vong lap giam sat khong duoc gianh CPU voi cong viec that cua nguoi dung
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
