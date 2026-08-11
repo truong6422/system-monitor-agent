@@ -1,6 +1,8 @@
 # Cách hoạt động bên trong
 
-Tài liệu cho người muốn sửa code. Phần dùng hằng ngày xem `README.md`.
+Tài liệu cho người muốn sửa code. Phần dùng hằng ngày xem [README](../../README.vi.md).
+
+*[English](../how-it-works.md)*
 
 ## Nguyên tắc xuyên suốt
 
@@ -130,7 +132,7 @@ thứ tự này:
 
 Tắt bằng `TEAMS_ESCAPE_NEWLINES=0` nếu flow nhận text thô không qua card.
 
-Xem `teams-flow-setup.md` để biết cách đổi flow sang dạng nhận nội dung tự do.
+Xem [teams-flow-setup.md](teams-flow-setup.md) để biết cách đổi flow sang dạng nhận nội dung tự do.
 
 ## Cơ sở dữ liệu
 

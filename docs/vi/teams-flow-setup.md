@@ -1,5 +1,7 @@
 # Sửa flow Teams để nhận nội dung tự do
 
+*[English](../teams-flow-setup.md)*
+
 ## Vấn đề
 
 Flow Power Automate hiện tại dán sẵn một Adaptive Card có **FactSet với 4 nhãn cứng**:

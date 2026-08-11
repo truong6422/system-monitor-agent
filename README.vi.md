@@ -2,6 +2,8 @@
 
 Giám sát máy và để Claude giải thích bằng tiếng người.
 
+*[English](README.md)*
+
 htop cho bạn một bảng số. Cái này cho bạn một câu:
 
 > ⚠️ **Chrome đang ăn 9.2GB RAM, gấp 3 lần thường ngày**
@@ -168,7 +170,7 @@ gửi đi. Sửa file đó là đổi được bố cục — không cần đụ
 
 Nhưng nội dung **hiển thị** trên Teams do flow Power Automate quyết định: nếu flow
 dán sẵn một Adaptive Card có nhãn cứng thì dù gửi gì cũng chỉ hiện nhãn đó.
-Xem `docs/teams-flow-setup.md` để đổi flow sang dạng nhận nội dung tự do.
+Xem `docs/vi/teams-flow-setup.md` để đổi flow sang dạng nhận nội dung tự do.
 
 ## Về dashboard
 

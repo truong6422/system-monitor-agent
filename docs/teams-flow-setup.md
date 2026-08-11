@@ -1,39 +1,47 @@
-# Sửa flow Teams để nhận nội dung tự do
+# Making the Teams flow accept free-form content
 
-## Vấn đề
+*[Tiếng Việt](vi/teams-flow-setup.md)*
 
-Flow Power Automate hiện tại dán sẵn một Adaptive Card có **FactSet với 4 nhãn cứng**:
+## The problem
+
+A Power Automate flow built for a specific app usually has a hardcoded Adaptive
+Card with a **FactSet of fixed labels**:
 
 ```
-Công việc:  «statWork»
-Git:        «statGit»
-Redmine:    «statRedmine»
-Claude:     «statClaude»
+Work:      «statWork»
+Git:       «statGit»
+Redmine:   «statRedmine»
+Claude:    «statClaude»
 ```
 
-Nhãn nằm ngay trong card nên **dù gửi gì, Teams cũng chỉ hiện đúng 4 nhãn đó**.
-Trường `text` bị bỏ qua hoàn toàn. Đây là lý do tin nhắn giám sát máy hiện ra
-"Công việc / Git / Redmine / Claude" với giá trị trống.
+Those labels live inside the card, so **Teams shows them no matter what you send**.
+The `text` field is ignored entirely. That's why monitoring alerts show up as
+empty rows labelled "Work / Git / Redmine / Claude".
 
-Sửa ở code không giải quyết được — phải đổi card trong flow.
+No code change fixes this — the card in the flow has to change.
 
-## Cách sửa
+## The fix
 
-Thay FactSet bằng **một TextBlock nhận nội dung tự do**. Từ đó về sau, muốn đổi
-nội dung tin nhắn chỉ cần sửa file YAML trong dự án, không phải đụng vào flow nữa.
+Replace the FactSet with **a single TextBlock carrying free-form content**. After
+that, changing the message means editing a YAML file in the project; you never
+need to open Power Automate again.
 
-### Các bước
+### Steps
 
-1. Mở [make.powerautomate.com](https://make.powerautomate.com) → **My flows**
-2. Mở flow đang dùng → **Edit**
-3. Bấm vào bước **"Post card in a chat or channel"** (bước có ô "Thẻ thích nghi")
-4. **Xoá sạch** nội dung trong ô đó, dán khối bên dưới vào
-5. **Save**
+1. Go to [make.powerautomate.com](https://make.powerautomate.com) → **My flows**
+2. Open your flow → **Edit**
+3. Click the **"Post card in a chat or channel"** step (the one with the
+   *Adaptive Card* box)
+4. **Select all and delete** — the box must be completely empty
+5. Paste the block below
+6. Verify the first character is `{`, not a space or a bullet
+7. **Save**
 
-Không cần chọn trường động bằng tay — các `@{triggerBody()?['...']}` bên dưới
-đã là expression, Power Automate tự hiểu.
+Step 6 matters. Pasting from a chat or a document can drag in a leading bullet
+character, and the flow then fails with
+`The specified Teams flowbot message's message body is invalid JSON`.
 
-### Card mới — dán nguyên khối này
+### The card
 
 ```json
 {
@@ -54,25 +62,19 @@ Không cần chọn trường động bằng tay — các `@{triggerBody()?['...
       "wrap": true,
       "spacing": "Medium"
     }
-  ],
-  "actions": [
-    {
-      "type": "Action.OpenUrl",
-      "title": "@{coalesce(triggerBody()?['actionLabel'], 'Mở dashboard')}",
-      "url": "@{coalesce(triggerBody()?['actionUrl'], 'http://127.0.0.1:8770')}"
-    }
   ]
 }
 ```
 
-`coalesce` là để nút không vỡ nếu một tin nào đó quên gửi hai trường cuối.
+The `@{...}` entries are expressions — Power Automate resolves them, you don't
+need to pick dynamic content by hand.
 
-### Nếu card trên không chạy
+### If that doesn't work
 
-Designer Power Automate mới hiển thị trường động dạng **chip màu tím** và đôi khi
-không chịu nhận expression gõ tay. Khi đó dùng bản tối giản này: dán vào, rồi
-xoá hai chữ `CHEN_TITLE` / `CHEN_TEXT` và chọn trường `title` / `text` từ bảng
-gợi ý bên phải (đúng cách bạn vẫn gắn `title` từ trước).
+Newer Power Automate designers show dynamic content as **purple chips** and
+sometimes refuse hand-typed expressions. In that case paste this instead, then
+delete `INSERT_TITLE` / `INSERT_TEXT` and pick the `title` / `text` fields from
+the suggestion panel:
 
 ```json
 {
@@ -82,14 +84,14 @@ gợi ý bên phải (đúng cách bạn vẫn gắn `title` từ trước).
   "body": [
     {
       "type": "TextBlock",
-      "text": "CHEN_TITLE",
+      "text": "INSERT_TITLE",
       "weight": "Bolder",
       "size": "Medium",
       "wrap": true
     },
     {
       "type": "TextBlock",
-      "text": "CHEN_TEXT",
+      "text": "INSERT_TEXT",
       "wrap": true,
       "spacing": "Medium"
     }
@@ -97,28 +99,9 @@ gợi ý bên phải (đúng cách bạn vẫn gắn `title` từ trước).
 }
 ```
 
-Bản này bỏ luôn nút bấm — nút là thứ dễ làm card lỗi nhất khi URL rỗng, mà
-đường dẫn dashboard chỉ chạy trên chính máy đó nên bấm từ điện thoại cũng không
-mở được. Thêm lại sau khi đã chắc phần nội dung hiển thị đúng.
+### Request schema
 
-### Xem flow lỗi ở đâu
-
-Gửi được (HTTP 202) mà Teams không hiện gì thì lỗi nằm trong flow, không phải ở code:
-
-**My flows** → bấm tên flow → **28-day run history** ở cuối trang → mở lượt chạy
-gần nhất → bước nào có ❌ đỏ chính là chỗ hỏng.
-
-Lỗi hay gặp: `InvalidTemplate` (card JSON sai cú pháp) hoặc
-`BadRequest: The adaptive card is invalid` (card parse được nhưng Teams từ chối,
-thường do có trường rỗng hoặc expression chưa được thay bằng giá trị thật).
-
-Chỉ còn **một** TextBlock cho nội dung, thay cho FactSet 4 nhãn cứng — đó chính
-là chỗ khiến mọi tin nhắn trước đây đều hiện "Công việc / Git / Redmine / Claude".
-
-### Cập nhật JSON schema của trigger
-
-Bước **"When a Teams webhook request is received"** có ô **Request Body JSON Schema**.
-Thay bằng:
+The trigger step has a **Request Body JSON Schema** box. Replace it with:
 
 ```json
 {
@@ -132,54 +115,80 @@ Thay bằng:
 }
 ```
 
-Schema này chỉ khai báo 4 trường, nhưng gửi thừa trường khác vẫn không sao —
-Power Automate bỏ qua trường lạ chứ không báo lỗi.
+Extra fields are ignored rather than rejected, so sending more than this is safe.
 
-## Vì sao chỉ còn 4 trường
+## Why only four fields
 
-Bốn trường này đủ cho mọi loại tin nhắn, vì phần thay đổi nằm hết trong `text`:
+Everything variable lives inside `text`:
 
-| Trường | Vai trò |
+| Field | Role |
 |---|---|
-| `title` | Dòng tiêu đề in đậm |
-| `text` | Toàn bộ nội dung, hiểu Markdown |
-| `actionLabel` | Chữ trên nút |
-| `actionUrl` | Nút bấm mở link nào |
+| `title` | Bold heading |
+| `text` | Entire body, Markdown-aware |
+| `actionLabel` | Button caption |
+| `actionUrl` | Where the button goes |
 
-Muốn đổi bố cục tin nhắn về sau → sửa `config/teams-message.yaml`, không cần
-mở lại Power Automate.
+Adding a button is optional — a link inside `text` works just as well and is
+harder to miss. To add one, append this before the closing brace:
 
-## Markdown dùng được trong `text`
-
-Adaptive Card hiểu một phần Markdown:
-
-```
-**đậm**        _nghiêng_        [chữ](https://link)
-- gạch đầu dòng
+```json
+  ,
+  "actions": [
+    { "type": "Action.OpenUrl", "title": "Open dashboard", "url": "http://127.0.0.1:8770" }
+  ]
 ```
 
-Dòng trống ngăn hai đoạn. Xuống dòng đơn thì dùng hai dấu cách ở cuối dòng.
+## Markdown in `text`
 
-## Lưu ý về ký tự xuống dòng
+Adaptive Cards support a subset:
 
-Power Automate chèn giá trị của ta vào **giữa khối JSON** của card. Ký tự xuống
-dòng thật sẽ làm vỡ khối JSON đó và Teams không hiện gì cả.
+```
+**bold**    _italic_    [link](https://example.com)
+- bullet
+```
 
-Code đã tự xử lý: gửi `\n` dạng hai ký tự thay vì xuống dòng thật
-(`TEAMS_ESCAPE_NEWLINES=1`, bật mặc định). Nếu flow của bạn nhận text thô
-mà không qua Adaptive Card thì đặt `TEAMS_ESCAPE_NEWLINES=0` trong `.env`.
+A blank line separates paragraphs.
 
-## Kiểm tra sau khi sửa
+## Newlines
+
+Power Automate concatenates your values into the middle of the card's JSON blob.
+A real newline breaks that JSON and Teams renders nothing.
+
+Handled automatically: the app sends `\n` as two characters
+(`TEAMS_ESCAPE_NEWLINES=1`, on by default). Quotes and backslashes are escaped the
+same way, since Claude writes things like `press "Ctrl+Shift+Esc"` which would
+otherwise break the card.
+
+Set `TEAMS_ESCAPE_NEWLINES=0` if your flow takes raw text without an Adaptive Card.
+
+## Verifying
 
 ```bash
-.venv/bin/python -m src.cli teams-preview --kind alert   # xem JSON sẽ gửi
-.venv/bin/python -m src.cli teams-test --kind alert      # gửi thật
+.venv/bin/python -m src.cli teams-preview --kind alert   # show the JSON
+.venv/bin/python -m src.cli teams-test --kind alert      # send for real
 ```
 
-Nếu Teams vẫn hiện nhãn cũ → flow chưa được **Save**, hoặc bạn đang sửa nhầm flow
-(kiểm tra lại URL webhook trong `.env` trỏ tới flow nào).
+Still seeing the old labels? The flow wasn't saved, or `TEAMS_WEBHOOK_URL` points
+at a different flow.
 
-## Dùng chung cho daily-agent
+## Where flow errors show up
 
-`daily-agent` đã được chỉnh gửi cùng bộ 4 trường này, nên **một flow phục vụ được
-cả hai ứng dụng**. Không cần tạo flow riêng, không cần giữ hai định dạng.
+An HTTP 202 means Power Automate accepted the request — failures happen afterwards,
+inside the flow, and never reach the caller.
+
+**My flows** → click the flow name → **28-day run history** at the bottom → open
+the most recent run → the step with a red ❌ is the broken one.
+
+Common failures:
+
+| Message | Cause |
+|---|---|
+| `message body is invalid JSON` | Stray character before `{`, or an unescaped quote |
+| `InvalidTemplate` | Malformed expression syntax |
+| `The adaptive card is invalid` | Card parses but Teams rejects it, usually an empty required field |
+
+## Sharing one flow across apps
+
+Any app sending these same four fields can reuse this flow. In this setup both
+`system-monitor-agent` and `daily-agent` do, so there's one flow and one message
+format to maintain.
